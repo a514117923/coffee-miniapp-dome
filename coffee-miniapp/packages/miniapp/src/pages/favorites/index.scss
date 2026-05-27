@@ -1,0 +1,55 @@
+.favorites-page {
+  min-height: 100vh;
+  background: #f5f5f5;
+
+  .page-header {
+    background: #0D47A1;
+    padding: 32px 24px;
+    .page-title { color: #fff; font-size: 36px; font-weight: 700; }
+  }
+
+  .fav-card {
+    background: #fff;
+    margin: 16px 24px;
+    border-radius: 16px;
+    padding: 24px;
+
+    .fav-product {
+      display: flex;
+      align-items: center;
+
+      .fav-img {
+        width: 120px; height: 120px; border-radius: 12px;
+        background: #f5f5f5; display: flex;
+        align-items: center; justify-content: center;
+        .img-placeholder { font-size: 48px; }
+      }
+
+      .fav-info {
+        flex: 1; margin-left: 20px;
+        .fav-name { font-size: 30px; font-weight: 600; color: #333; display: block; }
+        .fav-price { font-size: 28px; color: #F44336; font-weight: 600; margin-top: 12px; display: block; }
+      }
+    }
+
+    .fav-actions {
+      display: flex; justify-content: flex-end; gap: 24px;
+      margin-top: 16px; padding-top: 16px;
+      border-top: 1px solid #f5f5f5;
+
+      .fav-add { font-size: 26px; color: #0D47A1; font-weight: 500; }
+      .fav-remove { font-size: 26px; color: #999; }
+    }
+  }
+
+  .empty-state {
+    text-align: center; padding: 160px 0;
+    .empty-icon { font-size: 80px; display: block; }
+    .empty-text { font-size: 28px; color: #999; display: block; margin-top: 16px; }
+    .empty-btn {
+      display: inline-block; margin-top: 24px;
+      padding: 16px 48px; background: #0D47A1;
+      border-radius: 44px; color: #fff; font-size: 28px;
+    }
+  }
+}

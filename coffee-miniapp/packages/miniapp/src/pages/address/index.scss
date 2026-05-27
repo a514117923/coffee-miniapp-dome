@@ -1,0 +1,73 @@
+.address-page {
+  min-height: 100vh;
+  background: #f5f5f5;
+  padding: 16px 24px 120px;
+
+  .address-card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 16px;
+
+    .address-info {
+      .address-top {
+        display: flex;
+        align-items: center;
+        margin-bottom: 12px;
+
+        .address-name { font-size: 30px; font-weight: 600; color: #333; margin-right: 16px; }
+        .address-phone { font-size: 26px; color: #666; }
+        .default-tag {
+          font-size: 20px;
+          background: rgba(13,71,161,0.1);
+          color: #0D47A1;
+          padding: 2px 10px;
+          border-radius: 4px;
+          margin-left: 12px;
+        }
+      }
+
+      .address-detail {
+        font-size: 26px;
+        color: #666;
+        line-height: 1.5;
+      }
+    }
+
+    .address-actions {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid #f5f5f5;
+      gap: 32px;
+
+      .action-edit, .action-delete {
+        font-size: 26px;
+        color: #999;
+      }
+      .action-delete { color: #F44336; }
+    }
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 160px 0;
+    .empty-icon { font-size: 80px; display: block; }
+    .empty-text { font-size: 28px; color: #999; display: block; margin-top: 16px; }
+  }
+
+  .add-btn {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 100px;
+    background: #0D47A1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    .add-btn-text { color: #fff; font-size: 32px; font-weight: 600; }
+  }
+}

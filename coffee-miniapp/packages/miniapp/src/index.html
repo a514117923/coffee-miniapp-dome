@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>CoffeeNow</title>
+  <script>
+    // rem 自适应: 设计稿 750px, rootValue=40 (pxtransform), fontSize = clientWidth/750*40
+    !function(n){var e=n.document,t=e.documentElement,d="orientationchange"in n?"orientationchange":"resize",r=function(){var n=t.clientWidth||375,w=(n>540?540:n)/750*40;t.style.fontSize=w+"px"};e.addEventListener&&(n.addEventListener(d,r,!1),e.addEventListener("DOMContentLoaded",r,!1))}(window);
+  </script>
+  <style>
+    #app { max-width: 540PX; margin: 0 auto; }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+</body>
+</html>

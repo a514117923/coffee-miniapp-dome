@@ -1,0 +1,108 @@
+.search-page {
+  min-height: 100vh;
+  background: #f5f5f5;
+
+  .search-bar {
+    display: flex;
+    align-items: center;
+    padding: 16px 24px;
+    background: #fff;
+
+    .search-input-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      background: #f5f5f5;
+      border-radius: 36px;
+      padding: 12px 20px;
+
+      .search-icon { font-size: 28px; margin-right: 12px; }
+
+      .search-input {
+        flex: 1;
+        font-size: 28px;
+        border: none;
+        outline: none;
+        background: transparent;
+      }
+
+      .clear-btn {
+        font-size: 28px;
+        color: #999;
+        padding: 4px 8px;
+      }
+    }
+
+    .cancel-btn {
+      font-size: 28px;
+      color: #0D47A1;
+      margin-left: 16px;
+      white-space: nowrap;
+    }
+  }
+
+  .search-results {
+    padding: 16px 24px;
+
+    .result-item {
+      display: flex;
+      background: #fff;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 12px;
+
+      .result-img {
+        width: 120px;
+        height: 120px;
+        border-radius: 12px;
+        background: #f5f5f5;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        .img-placeholder { font-size: 48px; }
+      }
+
+      .result-info {
+        flex: 1;
+        margin-left: 20px;
+
+        .result-name { font-size: 30px; font-weight: 600; color: #333; display: block; }
+        .result-desc { font-size: 24px; color: #999; margin-top: 8px; display: block; }
+        .result-price { font-size: 32px; color: #F44336; font-weight: 700; margin-top: 12px; display: block; }
+      }
+    }
+
+    .no-result {
+      text-align: center;
+      padding: 120px 0;
+      font-size: 28px;
+      color: #999;
+    }
+  }
+
+  .hot-section {
+    padding: 32px 24px;
+
+    .hot-title {
+      font-size: 30px;
+      font-weight: 600;
+      color: #333;
+      display: block;
+      margin-bottom: 20px;
+    }
+
+    .hot-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+
+      .hot-tag {
+        padding: 12px 28px;
+        background: #fff;
+        border-radius: 32px;
+        font-size: 26px;
+        color: #666;
+      }
+    }
+  }
+}

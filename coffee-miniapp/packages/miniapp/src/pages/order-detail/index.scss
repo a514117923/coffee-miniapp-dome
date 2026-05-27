@@ -1,0 +1,112 @@
+.order-detail-page {
+  min-height: 100vh;
+  background: #f5f5f5;
+  padding-bottom: 120px;
+
+  .status-header {
+    padding: 48px 32px;
+    color: #fff;
+
+    .status-label { font-size: 40px; font-weight: 700; display: block; }
+    .status-desc { font-size: 26px; margin-top: 12px; opacity: 0.85; display: block; }
+  }
+
+  .section {
+    background: #fff;
+    margin: 16px 24px;
+    border-radius: 16px;
+    padding: 24px;
+
+    .section-title { font-size: 30px; font-weight: 600; margin-bottom: 20px; }
+  }
+
+  .info-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 14px 0;
+    border-bottom: 1px solid #f5f5f5;
+
+    &:last-child { border-bottom: none; }
+
+    .info-label { font-size: 26px; color: #999; }
+    .info-value { font-size: 26px; color: #333; font-weight: 500; }
+    .order-no { font-size: 24px; font-family: monospace; }
+  }
+
+  .goods-item {
+    display: flex;
+    align-items: center;
+    padding: 16px 0;
+    border-bottom: 1px solid #f5f5f5;
+
+    &:last-child { border-bottom: none; }
+
+    .goods-info {
+      flex: 1;
+      .goods-name { font-size: 28px; color: #333; }
+      .goods-specs { font-size: 22px; color: #999; margin-top: 4px; }
+    }
+    .goods-qty { font-size: 26px; color: #666; margin: 0 16px; }
+    .goods-price { font-size: 28px; color: #333; font-weight: 600; }
+  }
+
+  .price-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 2px solid #f0f0f0;
+
+    .total-label { font-size: 28px; color: #333; font-weight: 600; }
+    .total-price { font-size: 38px; color: #F44336; font-weight: 700; }
+  }
+
+  .loading {
+    padding: 200px 0;
+    text-align: center;
+    color: #999;
+    font-size: 28px;
+  }
+
+  .action-bar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 100px;
+    background: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding: 0 24px;
+    gap: 20px;
+    box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+
+    .btn-cancel {
+      padding: 16px 40px;
+      border: 2px solid #ddd;
+      border-radius: 44px;
+      font-size: 28px;
+      color: #666;
+    }
+
+    .btn-pay {
+      padding: 16px 40px;
+      background: #0D47A1;
+      border-radius: 44px;
+      color: #fff;
+      font-size: 28px;
+      font-weight: 600;
+    }
+
+    .btn-reorder {
+      padding: 16px 48px;
+      background: #0D47A1;
+      border-radius: 44px;
+      color: #fff;
+      font-size: 28px;
+      font-weight: 600;
+    }
+  }
+}

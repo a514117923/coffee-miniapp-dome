@@ -1,0 +1,132 @@
+.order-confirm-page {
+  min-height: 100vh;
+  background: #f5f5f5;
+  padding-bottom: 120px;
+
+  .section {
+    background: #fff;
+    margin: 16px 24px;
+    border-radius: 16px;
+    padding: 24px;
+
+    .section-title {
+      font-size: 30px;
+      font-weight: 600;
+      margin-bottom: 20px;
+    }
+  }
+
+  .delivery-section {
+    .delivery-info {
+      .store-name { font-size: 30px; font-weight: 600; color: #333; }
+      .pickup-tip { font-size: 24px; color: #999; margin-top: 8px; }
+      .address-text { font-size: 28px; color: #0D47A1; }
+      .delivery-fee { font-size: 24px; color: #666; margin-top: 8px; }
+    }
+  }
+
+  .goods-section {
+    .goods-item {
+      display: flex;
+      align-items: center;
+      padding: 16px 0;
+      border-bottom: 1px solid #f5f5f5;
+
+      &:last-child { border-bottom: none; }
+
+      .goods-info {
+        flex: 1;
+        .goods-name { font-size: 28px; color: #333; }
+        .goods-specs { font-size: 22px; color: #999; margin-top: 4px; }
+      }
+      .goods-qty { font-size: 26px; color: #666; margin: 0 16px; }
+      .goods-price { font-size: 28px; color: #333; font-weight: 600; }
+    }
+  }
+
+  .remark-section {
+    .remark-input {
+      padding: 20px;
+      background: #f9f9f9;
+      border-radius: 12px;
+      .remark-text { font-size: 28px; color: #333; }
+      .remark-placeholder { font-size: 28px; color: #ccc; }
+    }
+  }
+
+  .payment-section {
+    .payment-item {
+      display: flex;
+      align-items: center;
+      padding: 20px 0;
+      border-bottom: 1px solid #f5f5f5;
+
+      &:last-child { border-bottom: none; }
+
+      .payment-icon { font-size: 36px; margin-right: 16px; }
+      .payment-label { flex: 1; font-size: 28px; }
+
+      .payment-radio {
+        width: 36px; height: 36px; border-radius: 50%;
+        border: 3px solid #ddd;
+
+        &.checked {
+          border-color: #0D47A1;
+          background: #0D47A1;
+          position: relative;
+
+          &::after {
+            content: '✓'; color: #fff; font-size: 22px;
+            position: absolute; top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+          }
+        }
+      }
+
+      &.active .payment-label { color: #0D47A1; font-weight: 600; }
+    }
+  }
+
+  .price-summary {
+    .price-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 12px 0;
+      font-size: 26px;
+      color: #666;
+
+      &.total {
+        border-top: 1px solid #eee;
+        margin-top: 8px;
+        padding-top: 16px;
+        font-size: 30px;
+        font-weight: 600;
+        color: #333;
+
+        .total-price { color: #F44336; font-size: 36px; }
+      }
+    }
+  }
+
+  .submit-bar {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    height: 100px; background: #fff;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 24px;
+    box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+
+    .submit-total {
+      .submit-label { font-size: 26px; color: #666; }
+      .submit-price { font-size: 36px; color: #F44336; font-weight: 700; }
+    }
+
+    .submit-btn {
+      background: #0D47A1; border-radius: 44px;
+      padding: 16px 48px;
+
+      &.disabled { opacity: 0.6; }
+
+      .submit-btn-text { color: #fff; font-size: 30px; font-weight: 600; }
+    }
+  }
+}

@@ -1,0 +1,471 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+// ==================== 品牌租户 ====================
+
+model Brand {
+  id          BigInt    @id @default(autoincrement())
+  name        String    @db.VarChar(100)
+  logo        String?   @db.VarChar(255)
+  primaryColor String?  @db.VarChar(20) @map("primary_color")
+  description String?   @db.VarChar(500)
+  status      Int       @default(1) @db.TinyInt
+  createdAt   DateTime  @default(now()) @map("created_at") @db.DateTime(0)
+  updatedAt   DateTime  @updatedAt @map("updated_at") @db.DateTime(0)
+
+  stores      Store[]
+  products    Product[]
+  categories  Category[]
+  coupons     Coupon[]
+  adminUsers  AdminUser[]
+  memberLevels MemberLevel[]
+  brandConfig BrandConfig?
+  users       User[]
+  orders      Order[]
+  roles       Role[]
+
+  @@map("brands")
+}
+
+model BrandConfig {
+  id               BigInt   @id @default(autoincrement())
+  brandId          BigInt   @unique @map("brand_id")
+  wechatAppId      String?  @map("wechat_app_id") @db.VarChar(64)
+  wechatAppSecret  String?  @map("wechat_app_secret") @db.VarChar(128)
+  alipayAppId      String?  @map("alipay_app_id") @db.VarChar(64)
+  alipayPrivateKey String?  @map("alipay_private_key") @db.VarChar(512)
+  meituanAppKey    String?  @map("meituan_app_key") @db.VarChar(64)
+  meituanAppSecret String?  @map("meituan_app_secret") @db.VarChar(128)
+  smsAccessKeyId   String?  @map("sms_access_key_id") @db.VarChar(64)
+  smsAccessKeySecret String? @map("sms_access_key_secret") @db.VarChar(128)
+  ossBucket        String?  @db.VarChar(100)
+  ossRegion        String?  @db.VarChar(50)
+  printerSn        String?  @map("printer_sn") @db.VarChar(50)
+  rechargeTiers    Json?    @map("recharge_tiers") // 充值档位配置
+  deliveryFeeRules Json?    @map("delivery_fee_rules") // 配送费规则
+  createdAt        DateTime @default(now()) @map("created_at") @db.DateTime(0)
+  updatedAt        DateTime @updatedAt @map("updated_at") @db.DateTime(0)
+
+  brand Brand @relation(fields: [brandId], references: [id])
+
+  @@map("brand_configs")
+}
+
+// ==================== 用户 ====================
+
+model User {
+  id          BigInt    @id @default(autoincrement())
+  brandId     BigInt    @map("brand_id")
+  openid      String    @db.VarChar(64)
+  unionid     String?   @db.VarChar(64)
+  nickname    String?   @db.VarChar(50)
+  avatarUrl   String?   @map("avatar_url") @db.VarChar(255)
+  phone       String?   @db.VarChar(20)
+  memberLevel Int       @default(1) @map("member_level") @db.TinyInt
+  points      Int       @default(0)
+  balance     Decimal   @default(0) @db.Decimal(10, 2)
+  createdAt   DateTime  @default(now()) @map("created_at") @db.DateTime(0)
+  updatedAt   DateTime  @updatedAt @map("updated_at") @db.DateTime(0)
+
+  brand      Brand       @relation(fields: [brandId], references: [id])
+  orders     Order[]
+  addresses  Address[]
+  favorites  Favorite[]
+  userCoupons UserCoupon[]
+  member     Member?
+
+  @@unique([brandId, openid])
+  @@map("users")
+}
+
+model Member {
+  id            BigInt    @id @default(autoincrement())
+  userId        BigInt    @unique @map("user_id")
+  levelId       BigInt    @map("level_id")
+  currentPoints Int       @default(0) @map("current_points")
+  totalSpent    Decimal   @default(0) @map("total_spent") @db.Decimal(10, 2)
+  totalOrders   Int       @default(0) @map("total_orders")
+  expireAt      DateTime? @map("expire_at") @db.DateTime(0)
+  createdAt     DateTime  @default(now()) @map("created_at") @db.DateTime(0)
+  updatedAt     DateTime  @updatedAt @map("updated_at") @db.DateTime(0)
+
+  user           User            @relation(fields: [userId], references: [id])
+  level          MemberLevel     @relation(fields: [levelId], references: [id])
+  rechargeRecords RechargeRecord[]
+
+  @@map("members")
+}
+
+model MemberLevel {
+  id          BigInt   @id @default(autoincrement())
+  brandId     BigInt   @map("brand_id")
+  name        String   @db.VarChar(30)
+  minSpent    Decimal  @map("min_spent") @db.Decimal(10, 2)
+  discount    Decimal  @db.Decimal(3, 2)
+  pointsRate  Int      @map("points_rate")
+  icon        String?  @db.VarChar(255)
+  sort        Int      @default(0)
+  createdAt   DateTime @default(now()) @map("created_at") @db.DateTime(0)
+
+  brand   Brand    @relation(fields: [brandId], references: [id])
+  members Member[]
+
+  @@map("member_levels")
+}
+
+model RechargeRecord {
+  id            BigInt    @id @default(autoincrement())
+  memberId      BigInt    @map("member_id")
+  amount        Decimal   @db.Decimal(10, 2)
+  bonusAmount   Decimal   @default(0) @map("bonus_amount") @db.Decimal(10, 2)
+  paymentNo     String?   @map("payment_no") @db.VarChar(32)
+  paymentMethod String    @map("payment_method") @db.VarChar(20)
+  status        Int       @default(1) @db.TinyInt
+  createdAt     DateTime  @default(now()) @map("created_at") @db.DateTime(0)
+
+  member Member @relation(fields: [memberId], references: [id])
+
+  @@map("recharge_records")
+}
+
+model Address {
+  id          BigInt    @id @default(autoincrement())
+  userId      BigInt    @map("user_id")
+  name        String    @db.VarChar(30)
+  phone       String    @db.VarChar(20)
+  province    String    @db.VarChar(20)
+  city        String    @db.VarChar(20)
+  district    String    @db.VarChar(20)
+  detail      String    @db.VarChar(200)
+  longitude   Decimal?  @db.Decimal(10, 7)
+  latitude    Decimal?  @db.Decimal(10, 7)
+  isDefault   Boolean   @default(false) @map("is_default")
+  createdAt   DateTime  @default(now()) @map("created_at") @db.DateTime(0)
+  updatedAt   DateTime  @updatedAt @map("updated_at") @db.DateTime(0)
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@map("addresses")
+}
+
+model Favorite {
+  id        BigInt   @id @default(autoincrement())
+  userId    BigInt   @map("user_id")
+  productId BigInt   @map("product_id")
+  createdAt DateTime @default(now()) @map("created_at") @db.DateTime(0)
+
+  user    User    @relation(fields: [userId], references: [id])
+  product Product @relation(fields: [productId], references: [id])
+
+  @@unique([userId, productId])
+  @@map("favorites")
+}
+
+// ==================== 商品 ====================
+
+model Category {
+  id        BigInt    @id @default(autoincrement())
+  brandId   BigInt    @map("brand_id")
+  name      String    @db.VarChar(50)
+  icon      String?   @db.VarChar(255)
+  sortOrder Int       @default(0) @map("sort_order")
+  status    Int       @default(1) @db.TinyInt
+  createdAt DateTime  @default(now()) @map("created_at") @db.DateTime(0)
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.DateTime(0)
+
+  brand    Brand     @relation(fields: [brandId], references: [id])
+  products Product[]
+
+  @@map("categories")
+}
+
+model Product {
+  id          BigInt    @id @default(autoincrement())
+  brandId     BigInt    @map("brand_id")
+  categoryId  BigInt    @map("category_id")
+  name        String    @db.VarChar(100)
+  description String?   @db.VarChar(500)
+  imageUrl    String    @map("image_url") @db.VarChar(255)
+  basePrice   Decimal   @map("base_price") @db.Decimal(10, 2)
+  status      Int       @default(1) @db.TinyInt
+  sortOrder   Int       @default(0) @map("sort_order")
+  createdAt   DateTime  @default(now()) @map("created_at") @db.DateTime(0)
+  updatedAt   DateTime  @updatedAt @map("updated_at") @db.DateTime(0)
+
+  brand     Brand         @relation(fields: [brandId], references: [id])
+  category  Category      @relation(fields: [categoryId], references: [id])
+  specs     ProductSpec[]
+  orderItems OrderItem[]
+  favorites Favorite[]
+
+  @@map("products")
+}
+
+model ProductSpec {
+  id         BigInt  @id @default(autoincrement())
+  productId  BigInt  @map("product_id")
+  name       String  @db.VarChar(30)
+  isRequired Boolean @default(true) @map("is_required")
+  sortOrder  Int     @default(0) @map("sort_order")
+
+  product Product      @relation(fields: [productId], references: [id])
+  options SpecOption[]
+
+  @@map("product_specs")
+}
+
+model SpecOption {
+  id         BigInt  @id @default(autoincrement())
+  specId     BigInt  @map("spec_id")
+  name       String  @db.VarChar(30)
+  extraPrice Decimal @default(0) @map("extra_price") @db.Decimal(10, 2)
+  isDefault  Boolean @default(false) @map("is_default")
+
+  spec ProductSpec @relation(fields: [specId], references: [id])
+
+  @@map("spec_options")
+}
+
+// ==================== 订单 ====================
+
+model Order {
+  id             BigInt    @id @default(autoincrement())
+  orderNo        String    @unique @map("order_no") @db.VarChar(32)
+  brandId        BigInt    @map("brand_id")
+  userId         BigInt    @map("user_id")
+  storeId        BigInt    @map("store_id")
+  orderType      Int       @map("order_type") @db.TinyInt
+  status         Int       @default(1) @db.TinyInt
+  totalAmount    Decimal   @map("total_amount") @db.Decimal(10, 2)
+  discountAmount Decimal   @default(0) @map("discount_amount") @db.Decimal(10, 2)
+  packAmount     Decimal   @default(0) @map("pack_amount") @db.Decimal(10, 2)
+  deliveryFee    Decimal   @default(0) @map("delivery_fee") @db.Decimal(10, 2)
+  payAmount      Decimal   @map("pay_amount") @db.Decimal(10, 2)
+  couponId       BigInt?   @map("coupon_id")
+  pickupCode     String?   @map("pickup_code") @db.VarChar(6)
+  remark         String?   @db.VarChar(200)
+  addressSnapshot Json?    @map("address_snapshot")
+  paidAt         DateTime? @map("paid_at") @db.DateTime(0)
+  completedAt    DateTime? @map("completed_at") @db.DateTime(0)
+  cancelledAt    DateTime? @map("cancelled_at") @db.DateTime(0)
+  createdAt      DateTime  @default(now()) @map("created_at") @db.DateTime(0)
+  updatedAt      DateTime  @updatedAt @map("updated_at") @db.DateTime(0)
+
+  brand  Brand       @relation(fields: [brandId], references: [id])
+  user   User        @relation(fields: [userId], references: [id])
+  store  Store       @relation(fields: [storeId], references: [id])
+  items  OrderItem[]
+  payment Payment?
+  delivery Delivery?
+  coupon  Coupon?    @relation(fields: [couponId], references: [id])
+
+  @@index([brandId, status])
+  @@index([userId, status])
+  @@map("orders")
+}
+
+model OrderItem {
+  id           BigInt  @id @default(autoincrement())
+  orderId      BigInt  @map("order_id")
+  productId    BigInt  @map("product_id")
+  productName  String  @map("product_name") @db.VarChar(100)
+  productImage String? @map("product_image") @db.VarChar(255)
+  quantity     Int
+  unitPrice    Decimal @map("unit_price") @db.Decimal(10, 2)
+  specsJson    Json    @map("specs_json")
+  subtotal     Decimal @db.Decimal(10, 2)
+
+  order   Order   @relation(fields: [orderId], references: [id])
+  product Product @relation(fields: [productId], references: [id])
+
+  @@map("order_items")
+}
+
+// ==================== 支付 ====================
+
+model Payment {
+  id             BigInt    @id @default(autoincrement())
+  orderId        BigInt    @unique @map("order_id")
+  paymentNo      String?   @map("payment_no") @db.VarChar(32)
+  paymentMethod  String    @map("payment_method") @db.VarChar(20)
+  amount         Decimal   @db.Decimal(10, 2)
+  status         Int       @default(1) @db.TinyInt
+  thirdPartyNo   String?   @map("third_party_no") @db.VarChar(64)
+  paidAt         DateTime? @map("paid_at") @db.DateTime(0)
+  createdAt      DateTime  @default(now()) @map("created_at") @db.DateTime(0)
+  updatedAt      DateTime  @updatedAt @map("updated_at") @db.DateTime(0)
+
+  order Order @relation(fields: [orderId], references: [id])
+
+  @@map("payments")
+}
+
+// ==================== 配送 ====================
+
+model Delivery {
+  id            BigInt    @id @default(autoincrement())
+  orderId       BigInt    @unique @map("order_id")
+  deliveryType  String    @map("delivery_type") @db.VarChar(20)
+  status        Int       @default(1) @db.TinyInt
+  courierName   String?   @map("courier_name") @db.VarChar(30)
+  courierPhone  String?   @map("courier_phone") @db.VarChar(20)
+  thirdPartyNo  String?   @map("third_party_no") @db.VarChar(64)
+  estimatedTime Int?      @map("estimated_time")
+  deliveryFee   Decimal   @map("delivery_fee") @db.Decimal(10, 2)
+  createdAt     DateTime  @default(now()) @map("created_at") @db.DateTime(0)
+  updatedAt     DateTime  @updatedAt @map("updated_at") @db.DateTime(0)
+
+  order Order @relation(fields: [orderId], references: [id])
+
+  @@map("deliveries")
+}
+
+// ==================== 门店 ====================
+
+model Store {
+  id            BigInt    @id @default(autoincrement())
+  brandId       BigInt    @map("brand_id")
+  name          String    @db.VarChar(100)
+  address       String    @db.VarChar(255)
+  longitude     Decimal   @db.Decimal(10, 7)
+  latitude      Decimal   @db.Decimal(10, 7)
+  phone         String?   @db.VarChar(20)
+  businessHours String?   @map("business_hours") @db.VarChar(50)
+  status        Int       @default(1) @db.TinyInt
+  createdAt     DateTime  @default(now()) @map("created_at") @db.DateTime(0)
+  updatedAt     DateTime  @updatedAt @map("updated_at") @db.DateTime(0)
+
+  brand  Brand   @relation(fields: [brandId], references: [id])
+  orders Order[]
+
+  @@map("stores")
+}
+
+// ==================== 营销 ====================
+
+model Coupon {
+  id            BigInt    @id @default(autoincrement())
+  brandId       BigInt    @map("brand_id")
+  name          String    @db.VarChar(100)
+  type          Int       @db.TinyInt
+  threshold     Decimal   @db.Decimal(10, 2)
+  discountValue Decimal   @map("discount_value") @db.Decimal(10, 2)
+  totalCount    Int       @map("total_count")
+  usedCount     Int       @default(0) @map("used_count")
+  startTime     DateTime  @map("start_time") @db.DateTime(0)
+  endTime       DateTime  @map("end_time") @db.DateTime(0)
+  status        Int       @default(1) @db.TinyInt
+  createdAt     DateTime  @default(now()) @map("created_at") @db.DateTime(0)
+  updatedAt     DateTime  @updatedAt @map("updated_at") @db.DateTime(0)
+
+  brand      Brand        @relation(fields: [brandId], references: [id])
+  userCoupons UserCoupon[]
+  orders     Order[]
+
+  @@map("coupons")
+}
+
+model UserCoupon {
+  id         BigInt    @id @default(autoincrement())
+  userId     BigInt    @map("user_id")
+  couponId   BigInt    @map("coupon_id")
+  status     Int       @default(1) @db.TinyInt
+  usedAt     DateTime? @map("used_at") @db.DateTime(0)
+  claimedAt  DateTime  @default(now()) @map("claimed_at") @db.DateTime(0)
+
+  user   User   @relation(fields: [userId], references: [id])
+  coupon Coupon @relation(fields: [couponId], references: [id])
+
+  @@map("user_coupons")
+}
+
+// ==================== 后台管理 ====================
+
+model AdminUser {
+  id        BigInt   @id @default(autoincrement())
+  brandId   BigInt   @map("brand_id")
+  username  String   @db.VarChar(50)
+  password  String   @db.VarChar(255)
+  realName  String?  @map("real_name") @db.VarChar(30)
+  phone     String?  @db.VarChar(20)
+  status    Int      @default(1) @db.TinyInt
+  createdAt DateTime @default(now()) @map("created_at") @db.DateTime(0)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.DateTime(0)
+
+  brand Brand  @relation(fields: [brandId], references: [id])
+  roles AdminRole[]
+
+  @@unique([brandId, username])
+  @@map("admin_users")
+}
+
+model Role {
+  id        BigInt   @id @default(autoincrement())
+  brandId   BigInt   @map("brand_id")
+  name      String   @db.VarChar(30)
+  code      String   @db.VarChar(30)
+  createdAt DateTime @default(now()) @map("created_at") @db.DateTime(0)
+
+  brand       Brand        @relation(fields: [brandId], references: [id])
+  permissions Permission[]
+  adminUsers  AdminRole[]
+
+  @@unique([brandId, code])
+  @@map("roles")
+}
+
+model Permission {
+  id       BigInt @id @default(autoincrement())
+  roleId   BigInt @map("role_id")
+  resource String @db.VarChar(50)
+  action   String @db.VarChar(20)
+
+  role Role @relation(fields: [roleId], references: [id])
+
+  @@unique([roleId, resource, action])
+  @@map("permissions")
+}
+
+model AdminRole {
+  adminUserId BigInt @map("admin_user_id")
+  roleId      BigInt @map("role_id")
+
+  adminUser AdminUser @relation(fields: [adminUserId], references: [id])
+  role      Role      @relation(fields: [roleId], references: [id])
+
+  @@id([adminUserId, roleId])
+  @@map("admin_roles")
+}
+
+model OperationLog {
+  id        BigInt   @id @default(autoincrement())
+  brandId   BigInt   @map("brand_id")
+  userId    BigInt   @map("user_id")
+  module    String   @db.VarChar(30)
+  action    String   @db.VarChar(30)
+  detail    String?  @db.VarChar(500)
+  ip        String?  @db.VarChar(45)
+  createdAt DateTime @default(now()) @map("created_at") @db.DateTime(0)
+
+  @@map("operation_logs")
+}
+
+// ==================== 打印 ====================
+
+model PrintRecord {
+  id        BigInt   @id @default(autoincrement())
+  orderId   BigInt   @map("order_id")
+  storeId   BigInt   @map("store_id")
+  type      String   @db.VarChar(20)
+  status    Int      @default(1) @db.TinyInt
+  content   String   @db.LongText
+  createdAt DateTime @default(now()) @map("created_at") @db.DateTime(0)
+
+  @@map("print_records")
+}

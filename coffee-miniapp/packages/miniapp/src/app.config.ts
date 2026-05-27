@@ -1,0 +1,35 @@
+export default defineAppConfig({
+  pages: [
+    'pages/home/index',
+    'pages/menu/index',
+    'pages/order/index',
+    'pages/mine/index',
+    'pages/login/index',
+    'pages/order-detail/index',
+    'pages/order-confirm/index',
+    'pages/address/index',
+    'pages/address-edit/index',
+    'pages/coupon/index',
+    'pages/store-list/index',
+    'pages/search/index',
+    'pages/favorites/index',
+  ],
+  window: {
+    backgroundTextStyle: 'light',
+    navigationBarBackgroundColor: '#0D47A1',
+    navigationBarTitleText: 'CoffeeNow',
+    navigationBarTextStyle: 'white',
+  },
+  tabBar: {
+    color: '#999999',
+    selectedColor: '#0D47A1',
+    borderStyle: 'black',
+    backgroundColor: '#ffffff',
+    list: [
+      { pagePath: 'pages/home/index', text: '首页', iconPath: 'assets/icons/home.png', selectedIconPath: 'assets/icons/home-active.png' },
+      { pagePath: 'pages/menu/index', text: '菜单', iconPath: 'assets/icons/menu.png', selectedIconPath: 'assets/icons/menu-active.png' },
+      { pagePath: 'pages/order/index', text: '订单', iconPath: 'assets/icons/order.png', selectedIconPath: 'assets/icons/order-active.png' },
+      { pagePath: 'pages/mine/index', text: '我的', iconPath: 'assets/icons/mine.png', selectedIconPath: 'assets/icons/mine-active.png' },
+    ],
+  },
+});

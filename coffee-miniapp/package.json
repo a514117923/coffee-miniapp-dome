@@ -1,0 +1,33 @@
+{
+  "name": "coffee-miniapp",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CoffeeNow - 咖啡点单小程序系统",
+  "scripts": {
+    "dev:server": "pnpm --filter @coffee/server dev",
+    "dev:miniapp": "pnpm --filter @coffee/miniapp dev:weapp",
+    "dev:admin": "pnpm --filter @coffee/admin dev",
+    "build:shared": "pnpm --filter @coffee/shared build",
+    "build:server": "pnpm --filter @coffee/server build",
+    "build:admin": "pnpm --filter @coffee/admin build",
+    "lint": "pnpm -r lint",
+    "format": "prettier --write \"packages/**/*.{ts,tsx,scss,json}\""
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "pnpm": ">=8.0.0"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "@nestjs/core",
+      "@prisma/client",
+      "@prisma/engines",
+      "prisma",
+      "@swc/core",
+      "@tarojs/binding",
+      "@parcel/watcher",
+      "esbuild",
+      "swiper"
+    ]
+  }
+}
