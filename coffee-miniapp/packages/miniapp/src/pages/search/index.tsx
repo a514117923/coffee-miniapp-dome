@@ -1,4 +1,4 @@
-import { View, Text } from '@tarojs/components';
+import { View, Text, Input } from '@tarojs/components';
 import Taro from '@tarojs/taro';
 import { useState } from 'react';
 import { searchProducts } from '../../services/api';
@@ -26,7 +26,7 @@ export default function Search() {
       <View className='search-bar'>
         <View className='search-input-wrap'>
           <Text className='search-icon'>🔍</Text>
-          <input
+          <Input
             className='search-input'
             placeholder='搜索咖啡、茶饮'
             value={keyword}

@@ -47,7 +47,12 @@ async function main() {
     { brandId: brand.id, name: '钻石会员', minSpent: 1000, discount: 0.85, pointsRate: 5, sort: 3 },
   ];
   for (const level of levels) {
-    await prisma.memberLevel.create({ data: level });
+    const existing = await prisma.memberLevel.findFirst({
+      where: { brandId: level.brandId, name: level.name },
+    });
+    if (!existing) {
+      await prisma.memberLevel.create({ data: level });
+    }
   }
 
   // 4. 门店（3家）
@@ -58,7 +63,14 @@ async function main() {
   ];
   const storeRecords = [];
   for (const s of stores) {
-    storeRecords.push(await prisma.store.create({ data: s }));
+    const existing = await prisma.store.findFirst({
+      where: { brandId: s.brandId, name: s.name },
+    });
+    if (existing) {
+      storeRecords.push(existing);
+    } else {
+      storeRecords.push(await prisma.store.create({ data: s }));
+    }
   }
 
   // 5. 分类（5个）
@@ -71,7 +83,14 @@ async function main() {
   ];
   const categoryRecords = [];
   for (const cat of categories) {
-    categoryRecords.push(await prisma.category.create({ data: cat }));
+    const existing = await prisma.category.findFirst({
+      where: { brandId: cat.brandId, name: cat.name },
+    });
+    if (existing) {
+      categoryRecords.push(existing);
+    } else {
+      categoryRecords.push(await prisma.category.create({ data: cat }));
+    }
   }
 
   // 通用规格模板
@@ -140,6 +159,11 @@ async function main() {
   ];
 
   for (const p of productData) {
+    const existing = await prisma.product.findFirst({
+      where: { brandId: brand.id, name: p.n },
+    });
+    if (existing) continue;
+
     const product = await prisma.product.create({
       data: {
         brandId: brand.id,
@@ -177,22 +201,44 @@ async function main() {
   }
 
   // 7. 优惠券（8张）
-  await prisma.coupon.createMany({
-    data: [
-      { brandId: brand.id, name: '新人专享满30减5', type: 3, threshold: 30, discountValue: 5, totalCount: 1000, startTime: new Date(), endTime: new Date('2027-12-31'), status: 1 },
-      { brandId: brand.id, name: '满50减8', type: 1, threshold: 50, discountValue: 8, totalCount: 500, startTime: new Date(), endTime: new Date('2027-06-30'), status: 1 },
-      { brandId: brand.id, name: '全场9折', type: 2, threshold: 0, discountValue: 0.9, totalCount: 200, startTime: new Date(), endTime: new Date('2027-03-31'), status: 1 },
-      { brandId: brand.id, name: '下午茶满25减3', type: 1, threshold: 25, discountValue: 3, totalCount: 300, startTime: new Date(), endTime: new Date('2027-08-31'), status: 1 },
-      { brandId: brand.id, name: '轻食满30减6', type: 1, threshold: 30, discountValue: 6, totalCount: 200, startTime: new Date(), endTime: new Date('2027-09-30'), status: 1 },
-      { brandId: brand.id, name: '周末专享8.5折', type: 2, threshold: 0, discountValue: 0.85, totalCount: 100, startTime: new Date(), endTime: new Date('2027-06-30'), status: 1 },
-      { brandId: brand.id, name: '生椰系列满2减4', type: 1, threshold: 40, discountValue: 4, totalCount: 150, startTime: new Date(), endTime: new Date('2027-04-30'), status: 1 },
-      { brandId: brand.id, name: '会员日买一送一', type: 1, threshold: 20, discountValue: 10, totalCount: 50, startTime: new Date(), endTime: new Date('2027-12-31'), status: 1 },
-    ],
-  });
+  const couponData = [
+    { brandId: brand.id, name: '新人专享满30减5', type: 3, threshold: 30, discountValue: 5, totalCount: 1000, startTime: new Date(), endTime: new Date('2027-12-31'), status: 1 },
+    { brandId: brand.id, name: '满50减8', type: 1, threshold: 50, discountValue: 8, totalCount: 500, startTime: new Date(), endTime: new Date('2027-06-30'), status: 1 },
+    { brandId: brand.id, name: '全场9折', type: 2, threshold: 0, discountValue: 0.9, totalCount: 200, startTime: new Date(), endTime: new Date('2027-03-31'), status: 1 },
+    { brandId: brand.id, name: '下午茶满25减3', type: 1, threshold: 25, discountValue: 3, totalCount: 300, startTime: new Date(), endTime: new Date('2027-08-31'), status: 1 },
+    { brandId: brand.id, name: '轻食满30减6', type: 1, threshold: 30, discountValue: 6, totalCount: 200, startTime: new Date(), endTime: new Date('2027-09-30'), status: 1 },
+    { brandId: brand.id, name: '周末专享8.5折', type: 2, threshold: 0, discountValue: 0.85, totalCount: 100, startTime: new Date(), endTime: new Date('2027-06-30'), status: 1 },
+    { brandId: brand.id, name: '生椰系列满2减4', type: 1, threshold: 40, discountValue: 4, totalCount: 150, startTime: new Date(), endTime: new Date('2027-04-30'), status: 1 },
+    { brandId: brand.id, name: '会员日买一送一', type: 1, threshold: 20, discountValue: 10, totalCount: 50, startTime: new Date(), endTime: new Date('2027-12-31'), status: 1 },
+  ];
+  for (const coupon of couponData) {
+    const existing = await prisma.coupon.findFirst({
+      where: { brandId: coupon.brandId, name: coupon.name },
+    });
+    if (!existing) {
+      await prisma.coupon.create({ data: coupon });
+    }
+  }
 
   // 8. 测试用户 + 钱包
-  const testUser = await prisma.user.create({
-    data: {
+  // 先清理旧的订单相关数据，避免重跑种子冲突
+  const existingUser = await prisma.user.findUnique({
+    where: { brandId_openid: { brandId: brand.id, openid: 'test_openid_001' } },
+  });
+  if (existingUser) {
+    await prisma.payment.deleteMany({ where: { order: { userId: existingUser.id } } });
+    await prisma.orderItem.deleteMany({ where: { order: { userId: existingUser.id } } });
+    await prisma.order.deleteMany({ where: { userId: existingUser.id } });
+  }
+
+  const testUser = await prisma.user.upsert({
+    where: { brandId_openid: { brandId: brand.id, openid: 'test_openid_001' } },
+    update: {
+      nickname: '测试用户',
+      avatarUrl: '',
+      phone: '13800138001',
+    },
+    create: {
       brandId: brand.id,
       nickname: '测试用户',
       avatarUrl: '',
@@ -201,34 +247,64 @@ async function main() {
       unionid: 'test_union_001',
     },
   });
-  await prisma.member.create({
-    data: {
-      userId: testUser.id,
-      levelId: BigInt(1),
-      currentPoints: 350,
-      totalSpent: 200,
-      totalOrders: 3,
-    },
-  });
+
+  const existingMember = await prisma.member.findUnique({ where: { userId: testUser.id } });
+  if (!existingMember) {
+    await prisma.member.create({
+      data: {
+        userId: testUser.id,
+        levelId: BigInt(1),
+        currentPoints: 350,
+        totalSpent: 200,
+        totalOrders: 3,
+      },
+    });
+  }
 
   // 9. 创建测试订单（10条，不同状态）
+  // 订单日期分布：今天 4 条、昨天 3 条、本月早些时候 3 条
+  // 确保仪表盘的"今日/昨日/本月"统计始终有数据
   const store1 = storeRecords[0];
   const products = await prisma.product.findMany({ where: { brandId: brand.id }, take: 3 });
+  const now = new Date();
+  const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const yesterdayStart = new Date(todayStart);
+  yesterdayStart.setDate(yesterdayStart.getDate() - 1);
+  const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+
+  // 生成分布在今天、昨天、本月早些时候的订单日期
+  function orderDate(index: number): Date {
+    if (index < 4) {
+      // 今天：当前时间往前偏移 1~4 小时
+      return new Date(todayStart.getTime() + (index + 1) * 3600000);
+    } else if (index < 7) {
+      // 昨天：分布在昨天 10:00 ~ 16:00
+      return new Date(yesterdayStart.getTime() + (index - 4 + 10) * 3600000);
+    } else {
+      // 本月早些时候（5 号、10 号、15 号）
+      const dayOffsets = [5, 10, 15];
+      const day = Math.min(dayOffsets[index - 7], 28);
+      return new Date(now.getFullYear(), now.getMonth(), day, 12, 0, 0);
+    }
+  }
+
   const orderStatuses = [
-    { status: 1, payAmount: 24 },   // 待支付
-    { status: 2, payAmount: 18 },   // 制作中
-    { status: 2, payAmount: 32 },   // 制作中
-    { status: 3, payAmount: 22 },   // 待取餐
-    { status: 3, payAmount: 28 },   // 待取餐
-    { status: 4, payAmount: 15 },   // 已完成
-    { status: 4, payAmount: 20 },   // 已完成
-    { status: 4, payAmount: 35 },   // 已完成
-    { status: 5, payAmount: 26 },   // 已取消
-    { status: 1, payAmount: 40 },   // 待支付
+    { status: 1, payAmount: 24 },   // 待支付 — 今天
+    { status: 2, payAmount: 18 },   // 制作中 — 今天
+    { status: 3, payAmount: 22 },   // 待取餐 — 今天
+    { status: 4, payAmount: 15 },   // 已完成 — 今天
+    { status: 2, payAmount: 32 },   // 制作中 — 昨天
+    { status: 4, payAmount: 20 },   // 已完成 — 昨天
+    { status: 4, payAmount: 35 },   // 已完成 — 昨天
+    { status: 5, payAmount: 26 },   // 已取消 — 本月早些
+    { status: 4, payAmount: 28 },   // 已完成 — 本月早些
+    { status: 1, payAmount: 40 },   // 待支付 — 本月早些
   ];
   for (let i = 0; i < orderStatuses.length; i++) {
     const s = orderStatuses[i];
     const prod = products[i % products.length];
+    const createdAt = orderDate(i);
+    const paidAt = s.status >= 2 ? new Date(createdAt.getTime() + 60000) : null;
     const order = await prisma.order.create({
       data: {
         userId: testUser.id,
@@ -242,7 +318,8 @@ async function main() {
         payAmount: s.status === 1 ? 0 : s.payAmount + (i < 5 ? 0 : 3),
         remark: i % 3 === 0 ? '少冰少糖' : '',
         pickupCode: s.status >= 2 ? `A0${(i % 5) + 1}` : null,
-        createdAt: new Date(Date.now() - (10 - i) * 3600000),
+        createdAt,
+        paidAt,
       },
     });
     await prisma.orderItem.create({
@@ -267,7 +344,7 @@ async function main() {
           paymentMethod: 'WECHAT',
           amount: order.payAmount,
           status: 1,
-          paidAt: new Date(Date.now() - (10 - i) * 3600000),
+          paidAt: paidAt!,
         },
       });
     }

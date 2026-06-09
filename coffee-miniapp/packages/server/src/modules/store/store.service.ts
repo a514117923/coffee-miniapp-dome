@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../common/prisma.service';
 
 @Injectable()
@@ -26,7 +26,7 @@ export class StoreService {
 
   async getStoreDetail(storeId: bigint) {
     const store = await this.prisma.store.findUnique({ where: { id: storeId } });
-    if (!store) return null;
+    if (!store) throw new NotFoundException('门店不存在');
     return { ...store, id: store.id.toString(), longitude: Number(store.longitude), latitude: Number(store.latitude) };
   }
 

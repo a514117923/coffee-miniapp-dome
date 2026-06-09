@@ -2,6 +2,7 @@ import {
   Controller,
   Get,
   Post,
+  Put,
   Delete,
   Body,
   Param,
@@ -13,6 +14,7 @@ import { MarketingService } from './marketing.service';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { CreateCouponTemplateDto, ClaimCouponDto } from './dto/coupon.dto';
 import { RechargeDto } from './dto/recharge.dto';
+import { UpdateMemberDto, UpdateMemberStatusDto } from './dto/member.dto';
 
 @ApiTags('用户端 - 营销')
 @ApiBearerAuth()
@@ -98,5 +100,61 @@ export class AdminMarketingController {
   @ApiOperation({ summary: '获取充值统计' })
   getRechargeStats(@CurrentUser() user: any) {
     return this.marketingService.getRechargeStats(user.brandId);
+  }
+
+  @Get('members')
+  @ApiOperation({ summary: '获取会员列表' })
+  getMembers(
+    @CurrentUser() user: any,
+    @Query('page') page?: string,
+    @Query('pageSize') pageSize?: string,
+    @Query('keyword') keyword?: string,
+    @Query('level') level?: string,
+  ) {
+    return this.marketingService.getMembers(
+      user.brandId,
+      page ? parseInt(page) : 1,
+      pageSize ? parseInt(pageSize) : 20,
+      keyword,
+      level ? parseInt(level) : undefined,
+    );
+  }
+
+  @Get('members/:id')
+  @ApiOperation({ summary: '获取用户详情' })
+  getMemberDetail(
+    @CurrentUser() user: any,
+    @Param('id') id: string,
+  ) {
+    return this.marketingService.getMemberDetail(user.brandId, id);
+  }
+
+  @Put('members/:id')
+  @ApiOperation({ summary: '编辑用户信息' })
+  updateMember(
+    @CurrentUser() user: any,
+    @Param('id') id: string,
+    @Body() dto: UpdateMemberDto,
+  ) {
+    return this.marketingService.updateMember(user.brandId, id, dto);
+  }
+
+  @Put('members/:id/status')
+  @ApiOperation({ summary: '启用/禁用用户' })
+  updateMemberStatus(
+    @CurrentUser() user: any,
+    @Param('id') id: string,
+    @Body() dto: UpdateMemberStatusDto,
+  ) {
+    return this.marketingService.updateMemberStatus(user.brandId, id, dto.status);
+  }
+
+  @Get('members/:id/orders')
+  @ApiOperation({ summary: '获取用户订单历史' })
+  getMemberOrders(
+    @CurrentUser() user: any,
+    @Param('id') id: string,
+  ) {
+    return this.marketingService.getMemberOrders(user.brandId, id);
   }
 }

@@ -6,6 +6,7 @@ import {
 import { PrismaService } from '../../common/prisma.service';
 import { CreateCouponTemplateDto, ClaimCouponDto } from './dto/coupon.dto';
 import { RechargeDto } from './dto/recharge.dto';
+import { UpdateMemberDto } from './dto/member.dto';
 
 @Injectable()
 export class MarketingService {
@@ -190,8 +191,10 @@ export class MarketingService {
     return {
       orderId: rechargeRecord.id,
       status: 'COMPLETED',
-      amount: dto.amount,
-      bonus,
+      amountInCents: dto.amount,
+      amountInYuan: dto.amount / 100,
+      bonusInCents: bonus,
+      bonusInYuan: bonus / 100,
       message: '充值成功（本地模拟）',
     };
   }
@@ -246,10 +249,176 @@ export class MarketingService {
       }),
     ]);
 
+    // 统计会员数据
+    const totalMembers = await this.prisma.user.count({
+      where: { brandId: BigInt(brandId) },
+    });
+
+    const now = new Date();
+    const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+    const monthNewMembers = await this.prisma.user.count({
+      where: { brandId: BigInt(brandId), createdAt: { gte: monthStart } },
+    });
+
+    const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+    const activeMembers = await this.prisma.user.count({
+      where: { brandId: BigInt(brandId), updatedAt: { gte: thirtyDaysAgo } },
+    });
+
     return {
-      totalAmount: totalResult._sum.amount ?? 0,
+      totalMembers,
+      monthNewMembers,
+      totalRecharge: Number(totalResult._sum.amount ?? 0),
       totalOrders: totalResult._count,
-      todayAmount: todayResult._sum.amount ?? 0,
+      todayAmount: Number(todayResult._sum.amount ?? 0),
+      activeRate: totalMembers > 0 ? Math.round((activeMembers / totalMembers) * 100) : 0,
     };
+  }
+
+  /** 获取会员列表 */
+  async getMembers(brandId: number | string, page = 1, pageSize = 20, keyword?: string, level?: number) {
+    const where: any = { brandId: BigInt(brandId) };
+
+    // 按手机号或昵称模糊搜索
+    if (keyword) {
+      where.OR = [
+        { phone: { contains: keyword } },
+        { nickname: { contains: keyword } },
+      ];
+    }
+
+    // 按会员等级筛选
+    if (level) {
+      where.memberLevel = level;
+    }
+
+    const [list, total] = await Promise.all([
+      this.prisma.user.findMany({
+        where,
+        include: {
+          member: { include: { level: true } },
+        },
+        skip: (page - 1) * pageSize,
+        take: pageSize,
+        orderBy: { createdAt: 'desc' },
+      }),
+      this.prisma.user.count({ where }),
+    ]);
+
+    return {
+      list: list.map((user) => ({
+        id: user.id.toString(),
+        nickname: user.nickname,
+        avatarUrl: user.avatarUrl,
+        phone: user.phone,
+        memberLevel: user.memberLevel,
+        points: user.points,
+        balance: Number(user.balance),
+        status: user.status,
+        createdAt: user.createdAt,
+        member: user.member
+          ? {
+              levelName: user.member.level?.name,
+              totalSpent: Number(user.member.totalSpent),
+              totalOrders: user.member.totalOrders,
+            }
+          : null,
+      })),
+      total,
+      page,
+      pageSize,
+    };
+  }
+
+  /** 获取用户详情 */
+  async getMemberDetail(brandId: number | string, userId: string) {
+    const user = await this.prisma.user.findFirst({
+      where: { id: BigInt(userId), brandId: BigInt(brandId) },
+      include: {
+        member: { include: { level: true } },
+        addresses: true,
+        _count: { select: { orders: true } },
+      },
+    });
+    if (!user) throw new NotFoundException('用户不存在');
+
+    return {
+      id: user.id.toString(),
+      nickname: user.nickname,
+      avatarUrl: user.avatarUrl,
+      phone: user.phone,
+      memberLevel: user.memberLevel,
+      points: user.points,
+      balance: Number(user.balance),
+      status: user.status,
+      createdAt: user.createdAt,
+      member: user.member
+        ? {
+            levelName: user.member.level?.name,
+            totalSpent: Number(user.member.totalSpent),
+            totalOrders: user.member.totalOrders,
+          }
+        : null,
+      orderCount: user._count.orders,
+      addresses: user.addresses.map((a) => ({
+        id: a.id.toString(),
+        name: a.name,
+        phone: a.phone,
+        detail: `${a.province}${a.city}${a.district}${a.detail}`,
+        isDefault: a.isDefault,
+      })),
+    };
+  }
+
+  /** 编辑用户信息 */
+  async updateMember(brandId: number | string, userId: string, dto: UpdateMemberDto) {
+    const user = await this.prisma.user.findFirst({
+      where: { id: BigInt(userId), brandId: BigInt(brandId) },
+    });
+    if (!user) throw new NotFoundException('用户不存在');
+
+    const updateData: any = {};
+    if (dto.nickname !== undefined) updateData.nickname = dto.nickname;
+    if (dto.phone !== undefined) updateData.phone = dto.phone;
+    if (dto.memberLevel !== undefined) updateData.memberLevel = dto.memberLevel;
+
+    return this.prisma.user.update({
+      where: { id: BigInt(userId) },
+      data: updateData,
+    });
+  }
+
+  /** 启用/禁用用户 */
+  async updateMemberStatus(brandId: number | string, userId: string, status: number) {
+    const user = await this.prisma.user.findFirst({
+      where: { id: BigInt(userId), brandId: BigInt(brandId) },
+    });
+    if (!user) throw new NotFoundException('用户不存在');
+
+    return this.prisma.user.update({
+      where: { id: BigInt(userId) },
+      data: { status },
+    });
+  }
+
+  /** 获取用户订单历史 */
+  async getMemberOrders(brandId: number | string, userId: string) {
+    const user = await this.prisma.user.findFirst({
+      where: { id: BigInt(userId), brandId: BigInt(brandId) },
+    });
+    if (!user) throw new NotFoundException('用户不存在');
+
+    return this.prisma.order.findMany({
+      where: { userId: BigInt(userId), brandId: BigInt(brandId) },
+      select: {
+        id: true,
+        orderNo: true,
+        status: true,
+        payAmount: true,
+        createdAt: true,
+      },
+      orderBy: { createdAt: 'desc' },
+      take: 10,
+    });
   }
 }

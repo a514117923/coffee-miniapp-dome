@@ -1,7 +1,8 @@
 import { View, Text, ScrollView } from '@tarojs/components';
 import Taro, { useDidShow } from '@tarojs/taro';
-import { useState } from 'react';
+import { useState, useCallback, useRef } from 'react';
 import { getUserOrders } from '../../services/api';
+import { useAppStore } from '../../store';
 import './index.scss';
 
 const STATUS_MAP: Record<number, { label: string; color: string }> = {
@@ -23,15 +24,32 @@ const TABS = [
 export default function Order() {
   const [orders, setOrders] = useState<any[]>([]);
   const [activeTab, setActiveTab] = useState(0);
+  const activeTabRef = useRef(0);
+  const { token } = useAppStore();
 
-  useDidShow(() => { loadOrders(); });
-
-  const loadOrders = async () => {
+  const loadOrders = useCallback(async (tabIndex?: number) => {
+    const tab = tabIndex !== undefined ? tabIndex : activeTabRef.current;
+    const tabStatus = TABS[tab].status;
+    // tabStatus === 0 表示"全部"，不传 status 参数；其他值为具体状态码
+    const status = tabStatus !== 0 ? tabStatus : undefined;
     try {
-      const status = TABS[activeTab].status || undefined;
-      const data: any = await getUserOrders(status);
+      const data: any = await getUserOrders(status, 1);
       setOrders(data?.items || []);
     } catch (e) { console.error(e); }
+  }, []);
+
+  useDidShow(() => {
+    if (!token) {
+      Taro.navigateTo({ url: '/pages/login/index' });
+      return;
+    }
+    loadOrders();
+  });
+
+  const handleTabClick = (index: number) => {
+    setActiveTab(index);
+    activeTabRef.current = index;
+    loadOrders(index);
   };
 
   return (
@@ -41,7 +59,7 @@ export default function Order() {
       </View>
       <View className='order-tabs'>
         {TABS.map((tab, i) => (
-          <Text key={i} className={`tab ${activeTab === i ? 'active' : ''}`} onClick={() => { setActiveTab(i); loadOrders(); }}>{tab.label}</Text>
+          <Text key={i} className={`tab ${activeTab === i ? 'active' : ''}`} onClick={() => handleTabClick(i)}>{tab.label}</Text>
         ))}
       </View>
       <ScrollView className='order-list' scrollY>

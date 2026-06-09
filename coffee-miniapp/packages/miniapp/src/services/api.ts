@@ -3,6 +3,12 @@ import { http } from './request';
 // 认证
 export const wxLogin = (code: string, brandId: string = '1') =>
   http.post('/v1/auth/wx-login', { code, brandId });
+export const phoneLogin = (phone: string, password: string, brandId: string = '1') =>
+  http.post('/v1/auth/phone-login', { phone, password, brandId });
+export const sendSmsCode = (phone: string) =>
+  http.post('/v1/auth/send-code', { phone });
+export const smsLogin = (phone: string, code: string, brandId: string = '1') =>
+  http.post('/v1/auth/sms-login', { phone, code, brandId });
 
 // 商品
 export const getProducts = () => http.get('/v1/products');
@@ -11,8 +17,12 @@ export const searchProducts = (keyword: string) => http.get('/v1/products/search
 
 // 订单
 export const createOrder = (data: any) => http.post('/v1/orders', data);
-export const getUserOrders = (status?: number, page?: number) =>
-  http.get('/v1/orders', { status, page });
+export const getUserOrders = (status?: number, page?: number) => {
+  const params: Record<string, any> = {};
+  if (status !== undefined && status !== null) params.status = status;
+  if (page !== undefined && page !== null) params.page = page;
+  return http.get('/v1/orders', params);
+};
 export const getOrderDetail = (id: string) => http.get(`/v1/orders/${id}`);
 export const cancelOrder = (id: string) => http.put(`/v1/orders/${id}/cancel`);
 
@@ -20,6 +30,7 @@ export const cancelOrder = (id: string) => http.put(`/v1/orders/${id}/cancel`);
 export const getUserProfile = () => http.get('/v1/user/profile');
 export const updateUserProfile = (data: any) => http.put('/v1/user/profile', data);
 export const getAddresses = () => http.get('/v1/user/addresses');
+export const getAddressById = (id: number) => http.get(`/v1/user/addresses/${id}`);
 export const createAddress = (data: any) => http.post('/v1/user/addresses', data);
 export const updateAddress = (id: number, data: any) => http.put(`/v1/user/addresses/${id}`, data);
 export const deleteAddress = (id: number) => http.delete(`/v1/user/addresses/${id}`);

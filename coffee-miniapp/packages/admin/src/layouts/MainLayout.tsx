@@ -10,6 +10,7 @@ import {
   SettingOutlined,
   LogoutOutlined,
   UserOutlined,
+  TeamOutlined,
 } from '@ant-design/icons';
 import { useAuthStore } from '../store/auth';
 
@@ -19,7 +20,15 @@ const menuItems = [
   { key: '/dashboard', icon: <DashboardOutlined />, label: '数据看板' },
   { key: '/product', icon: <ShoppingOutlined />, label: '商品管理' },
   { key: '/order', icon: <OrderedListOutlined />, label: '订单管理' },
-  { key: '/marketing/coupon', icon: <TagOutlined />, label: '营销管理' },
+  {
+    key: '/marketing',
+    icon: <TagOutlined />,
+    label: '营销管理',
+    children: [
+      { key: '/marketing/coupon', label: '优惠券管理' },
+      { key: '/marketing/member', icon: <TeamOutlined />, label: '会员管理' },
+    ],
+  },
   { key: '/store', icon: <ShopOutlined />, label: '门店管理' },
   { key: '/brand', icon: <CrownOutlined />, label: '品牌管理' },
   {
@@ -49,7 +58,7 @@ export default function MainLayout() {
   };
 
   const selectedKeys = [location.pathname];
-  const openKeys = ['/system'];
+  const openKeys = ['/system', '/marketing'];
 
   return (
     <Layout style={{ minHeight: '100vh' }}>

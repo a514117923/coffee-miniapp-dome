@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { PrismaService } from '../../common/prisma.service';
 import { IPaymentStrategy } from './strategies/payment-strategy.interface';
@@ -25,30 +25,42 @@ export class PaymentService {
     this.strategies.set('balance', balancePay);
   }
 
+  /** 查询订单支付状态 */
+  async getPaymentStatus(orderId: string) {
+    const order = await this.prisma.order.findUnique({
+      where: { id: BigInt(orderId) },
+      include: { payment: true },
+    });
+    if (!order) throw new NotFoundException('订单不存在');
+
+    return {
+      orderId: order.id.toString(),
+      orderStatus: order.status,
+      payment: order.payment
+        ? {
+            paymentId: order.payment.id.toString(),
+            paymentNo: order.payment.paymentNo,
+            paymentMethod: order.payment.paymentMethod,
+            amount: Number(order.payment.amount),
+            status: order.payment.status,
+            paidAt: order.payment.paidAt,
+          }
+        : null,
+    };
+  }
+
   /** 创建支付 */
   async createPayment(userId: string, brandId: string, data: { orderId: string; paymentMethod: string }) {
     const order = await this.prisma.order.findFirst({
       where: { id: BigInt(data.orderId), userId: BigInt(userId), status: 1 },
     });
-    if (!order) throw new Error('订单不存在或已支付');
+    if (!order) throw new NotFoundException('订单不存在或已支付');
 
     const methodKey = data.paymentMethod.toLowerCase();
     const strategy = this.strategies.get(methodKey);
-    if (!strategy) throw new Error(`不支持的支付方式: ${data.paymentMethod}`);
+    if (!strategy) throw new NotFoundException(`不支持的支付方式: ${data.paymentMethod}`);
 
-    // 创建支付记录
-    const paymentNo = `PAY${Date.now()}${nanoid.nanoid(4)}`;
-    const payment = await this.prisma.payment.create({
-      data: {
-        orderId: order.id,
-        paymentNo,
-        paymentMethod: data.paymentMethod,
-        amount: order.payAmount,
-        status: 1,
-      },
-    });
-
-    // 调用支付策略
+    // 先调用支付策略（余额扣减等），成功后再创建支付记录
     const params: any = {
       orderId: order.id.toString(),
       amount: Number(order.payAmount),
@@ -59,8 +71,21 @@ export class PaymentService {
 
     const result = await strategy.createPayment(params);
 
+    // 策略调用成功后，创建支付记录并更新订单状态
+    const paymentNo = `PAY${Date.now()}${nanoid.nanoid(4)}`;
+    const payment = await this.prisma.payment.create({
+      data: {
+        orderId: order.id,
+        paymentNo,
+        paymentMethod: data.paymentMethod,
+        amount: order.payAmount,
+        status: result.success ? 2 : 1,
+        thirdPartyNo: result.thirdPartyNo,
+        paidAt: result.success ? new Date() : null,
+      },
+    });
+
     if (result.success) {
-      // 模拟支付：直接标记为支付成功
       await this.handlePaymentSuccess(payment.id, result.thirdPartyNo);
     }
 

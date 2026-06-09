@@ -11,7 +11,7 @@ export default function StoreList() {
   useEffect(() => { loadStores(); }, []);
 
   const loadStores = async () => {
-    try { const data: any = await getStores(); setStores(data?.list || []); } catch (e) { console.error(e); }
+    try { const data: any = await getStores(); setStores(Array.isArray(data) ? data : (data?.list || [])); } catch (e) { console.error(e); }
   };
 
   const columns = [

@@ -12,7 +12,8 @@ export default function Menu() {
   const [showSpecPopup, setShowSpecPopup] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState<any>(null);
   const [selectedSpecs, setSelectedSpecs] = useState<Record<string, number>>({});
-  const { cartItems, addToCart, cartStoreId, cartStoreName, getCartTotal, getCartCount, deliveryType, setDeliveryType } = useAppStore();
+  const { cartItems, addToCart, cartStoreId, cartStoreName, getCartTotal, getCartCount, updateQuantity, removeFromCart } = useAppStore();
+  const [showCartPopup, setShowCartPopup] = useState(false);
 
   useDidShow(() => {
     loadProducts();
@@ -23,16 +24,24 @@ export default function Menu() {
       const data = await getProducts();
       if (Array.isArray(data)) {
         // API 返回「分类→商品」嵌套结构: [{id, name, products:[...]}]
-        setCategories(data);
+        // 按 id 去重，防止 API 返回重复分类导致左侧导航重复渲染
+        const uniqueCategories = [...new Map(data.map((cat: any) => [cat.id, cat])).values()];
+        setCategories(uniqueCategories);
         // 将嵌套商品展开为扁平列表，并记录所属分类
+        const seen = new Set<number>();
         const flatProducts: any[] = [];
-        data.forEach((cat: any) => {
+        uniqueCategories.forEach((cat: any) => {
           if (cat.products && Array.isArray(cat.products)) {
-            cat.products.forEach((p: any) => flatProducts.push({ ...p, _categoryId: cat.id }));
+            cat.products.forEach((p: any) => {
+              if (!seen.has(p.id)) {
+                seen.add(p.id);
+                flatProducts.push({ ...p, _categoryId: cat.id });
+              }
+            });
           }
         });
         setProducts(flatProducts);
-        if (data.length > 0) setActiveCategory(data[0].id);
+        if (uniqueCategories.length > 0) setActiveCategory(uniqueCategories[0].id);
       }
     } catch (e) {
       console.error('加载商品失败', e);
@@ -90,12 +99,10 @@ export default function Menu() {
 
   return (
     <View className='menu-page'>
-      {/* 顶部分类+搜索 */}
-      <View className='menu-header'>
-        <View className='delivery-switch'>
-          <Text className={`switch-item ${deliveryType === 'PICKUP' ? 'active' : ''}`} onClick={() => setDeliveryType('PICKUP')}>自提</Text>
-          <Text className={`switch-item ${deliveryType === 'DELIVERY' ? 'active' : ''}`} onClick={() => setDeliveryType('DELIVERY')}>外送</Text>
-        </View>
+      {/* 顶部门店信息 */}
+      <View className='menu-header' onClick={() => Taro.navigateTo({ url: '/pages/store-list/index' })}>
+        <Text className='store-label'>{cartStoreName || '选择门店'}</Text>
+        <Text className='store-arrow'>▼</Text>
       </View>
 
       <View className='menu-body'>
@@ -137,17 +144,54 @@ export default function Menu() {
         </ScrollView>
       </View>
 
+      {/* 悬浮购物车弹窗 */}
+      {showCartPopup && cartCount > 0 && (
+        <View className='cart-overlay' onClick={() => setShowCartPopup(false)}>
+          <View className='cart-popup' onClick={(e) => e.stopPropagation()}>
+            <View className='cart-popup-header'>
+              <Text className='cart-popup-title'>已选商品</Text>
+              <Text className='cart-popup-close' onClick={() => setShowCartPopup(false)}>✕</Text>
+            </View>
+            <View className='cart-popup-body'>
+              {cartItems.map((item, index) => (
+                <View className='popup-cart-item' key={`${item.productId}-${index}`}>
+                  <View className='popup-item-info'>
+                    <Text className='popup-item-name'>{item.productName}</Text>
+                    {item.specs && item.specs.length > 0 && (
+                      <Text className='popup-item-specs'>{item.specs.map((s: any) => s.name).join('/')}</Text>
+                    )}
+                    <Text className='popup-item-price'>¥{item.unitPrice.toFixed(2)}</Text>
+                  </View>
+                  <View className='popup-qty-control'>
+                    <View className='popup-qty-btn' onClick={() => updateQuantity(index, item.quantity - 1)}>
+                      <Text>-</Text>
+                    </View>
+                    <Text className='popup-qty-num'>{item.quantity}</Text>
+                    <View className='popup-qty-btn' onClick={() => updateQuantity(index, item.quantity + 1)}>
+                      <Text>+</Text>
+                    </View>
+                  </View>
+                  <View className='popup-delete-btn' onClick={() => removeFromCart(index)}>
+                    <Text>✕</Text>
+                  </View>
+                </View>
+              ))}
+            </View>
+          </View>
+        </View>
+      )}
+
       {/* 购物车栏 */}
       {cartCount > 0 && (
         <View className='cart-bar'>
-          <View className='cart-info' onClick={() => Taro.navigateTo({ url: '/pages/order-confirm/index' })}>
+          <View className='cart-info' onClick={() => setShowCartPopup(!showCartPopup)}>
             <View className='cart-icon-wrap'>
               <Text className='cart-icon'>🛒</Text>
               <Text className='cart-badge'>{cartCount}</Text>
             </View>
             <Text className='cart-total'>¥{cartTotal.toFixed(2)}</Text>
           </View>
-          <View className='cart-submit' onClick={() => Taro.navigateTo({ url: '/pages/order-confirm/index' })}>
+          <View className='cart-submit' onClick={() => Taro.navigateTo({ url: '/pages/cart/index' })}>
             <Text className='submit-text'>去结算</Text>
           </View>
         </View>

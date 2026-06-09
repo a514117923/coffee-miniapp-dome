@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../common/prisma.service';
 
 @Injectable()
@@ -42,7 +42,7 @@ export class ProductService {
         },
       },
     });
-    if (!product) return null;
+    if (!product) throw new NotFoundException('商品不存在');
     return this.formatProduct(product);
   }
 

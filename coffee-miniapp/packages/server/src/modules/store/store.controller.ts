@@ -14,8 +14,16 @@ export class StoreController {
   @Get('v1/stores/nearby')
   @ApiBearerAuth()
   @ApiOperation({ summary: '附近门店' })
-  nearby(@BrandContext() brandId: string, @Query('longitude') lng: string, @Query('latitude') lat: string) {
-    return this.storeService.getNearbyStores(BigInt(brandId), parseFloat(lng), parseFloat(lat));
+  nearby(
+    @BrandContext() brandId: string,
+    @Query('longitude') lng?: string,
+    @Query('latitude') lat?: string,
+    @Query('lng') lng2?: string,
+    @Query('lat') lat2?: string,
+  ) {
+    const longitude = parseFloat(lng || lng2 || '0');
+    const latitude = parseFloat(lat || lat2 || '0');
+    return this.storeService.getNearbyStores(BigInt(brandId), longitude, latitude);
   }
 
   @UseGuards(JwtAuthGuard, BrandContextGuard)

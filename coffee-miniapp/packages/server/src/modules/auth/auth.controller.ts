@@ -1,7 +1,7 @@
 import { Controller, Post, Body } from '@nestjs/common';
 import { ApiTags, ApiOperation } from '@nestjs/swagger';
 import { AuthService } from './auth.service';
-import { WxLoginDto } from './dto/login.dto';
+import { WxLoginDto, PhoneLoginDto, SendCodeDto, SmsLoginDto } from './dto/login.dto';
 import { AdminLoginDto } from './dto/admin-login.dto';
 import { Public } from '../../common/decorators/public.decorator';
 
@@ -15,6 +15,27 @@ export class AuthController {
   @ApiOperation({ summary: '微信小程序登录' })
   wxLogin(@Body() dto: WxLoginDto) {
     return this.authService.wxLogin(dto);
+  }
+
+  @Public()
+  @Post('v1/auth/phone-login')
+  @ApiOperation({ summary: '手机号密码登录' })
+  phoneLogin(@Body() dto: PhoneLoginDto) {
+    return this.authService.phoneLogin(dto);
+  }
+
+  @Public()
+  @Post('v1/auth/send-code')
+  @ApiOperation({ summary: '发送短信验证码' })
+  sendCode(@Body() dto: SendCodeDto) {
+    return this.authService.sendCode(dto.phone);
+  }
+
+  @Public()
+  @Post('v1/auth/sms-login')
+  @ApiOperation({ summary: '短信验证码登录' })
+  smsLogin(@Body() dto: SmsLoginDto) {
+    return this.authService.smsLogin(dto);
   }
 
   @Public()

@@ -1,7 +1,7 @@
 import { View, Text, Image } from '@tarojs/components';
 import Taro, { useDidShow } from '@tarojs/taro';
 import { useState } from 'react';
-import { getUserProfile, getWallet } from '../../services/api';
+import { getUserProfile, getWallet, getMyCoupons } from '../../services/api';
 import { http } from '../../services/request';
 import { useAppStore } from '../../store';
 import './index.scss';
@@ -9,6 +9,7 @@ import './index.scss';
 export default function Mine() {
   const [userInfo, setUserInfo] = useState<any>(null);
   const [wallet, setWallet] = useState<any>({ balance: 0, points: 0 });
+  const [couponCount, setCouponCount] = useState(0);
   const { token, logout } = useAppStore();
 
   useDidShow(() => {
@@ -17,12 +18,15 @@ export default function Mine() {
 
   const loadData = async () => {
     try {
-      const [profile, walletData] = await Promise.all([
+      const [profile, walletData, coupons] = await Promise.all([
         getUserProfile().catch(() => null),
         getWallet().catch(() => ({ balance: 0, points: 0 })),
+        getMyCoupons().catch(() => []),
       ]);
       if (profile) setUserInfo(profile);
       setWallet(walletData);
+      const couponList = Array.isArray(coupons) ? coupons : [];
+      setCouponCount(couponList.filter((c: any) => c.status !== 'EXPIRED').length);
     } catch (e) { console.error(e); }
   };
 
@@ -36,7 +40,7 @@ export default function Mine() {
     { icon: '🎫', label: '我的优惠券', url: '/pages/coupon/index' },
     { icon: '📍', label: '收货地址', url: '/pages/address/index' },
     { icon: '❤️', label: '我的收藏', url: '/pages/favorites/index' },
-    { icon: '💰', label: '充值中心', action: 'recharge' },
+    { icon: '💰', label: '充值中心', url: '/pages/recharge/index' },
     { icon: '⚙️', label: '设置', action: 'settings' },
   ];
 
@@ -62,7 +66,7 @@ export default function Mine() {
 
       {/* 钱包 */}
       <View className='wallet-card'>
-        <View className='wallet-item' onClick={() => Taro.navigateTo({ url: '/pages/coupon/index' })}>
+        <View className='wallet-item' onClick={() => Taro.navigateTo({ url: '/pages/recharge/index' })}>
           <Text className='wallet-value'>{wallet.balance || 0}</Text>
           <Text className='wallet-label'>余额(元)</Text>
         </View>
@@ -72,8 +76,8 @@ export default function Mine() {
           <Text className='wallet-label'>积分</Text>
         </View>
         <View className='wallet-divider' />
-        <View className='wallet-item'>
-          <Text className='wallet-value'>0</Text>
+        <View className='wallet-item' onClick={() => Taro.navigateTo({ url: '/pages/coupon/index' })}>
+          <Text className='wallet-value'>{couponCount}</Text>
           <Text className='wallet-label'>优惠券</Text>
         </View>
       </View>

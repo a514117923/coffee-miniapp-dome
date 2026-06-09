@@ -14,6 +14,14 @@ export class ProductController {
   // ========== 用户端 ==========
 
   @UseGuards(JwtAuthGuard, BrandContextGuard)
+  @Get('v1/categories')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: '获取分类列表' })
+  getCategories(@BrandContext() brandId: string) {
+    return this.productService.listCategories(BigInt(brandId));
+  }
+
+  @UseGuards(JwtAuthGuard, BrandContextGuard)
   @Get('v1/products')
   @ApiBearerAuth()
   @ApiOperation({ summary: '获取菜单（分类+商品）' })

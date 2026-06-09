@@ -14,6 +14,16 @@ export class OrderService {
   async createOrder(userId: bigint, brandId: bigint, data: any) {
     const { storeId, orderType, items, couponId, addressId, remark } = data;
 
+    // 参数校验
+    if (!storeId) throw new BadRequestException('缺少门店ID (storeId)');
+    if (!items || !Array.isArray(items) || items.length === 0) {
+      throw new BadRequestException('缺少商品列表 (items)');
+    }
+    for (const item of items) {
+      if (!item.productId) throw new BadRequestException('商品缺少 productId');
+      if (!item.quantity || item.quantity < 1) throw new BadRequestException('商品数量必须大于 0');
+    }
+
     // 1. 验证门店
     const store = await this.prisma.store.findFirst({
       where: { id: BigInt(storeId), brandId, status: 1 },
@@ -139,7 +149,7 @@ export class OrderService {
       })),
     });
 
-    return { orderNo, pickupCode, totalAmount, discountAmount, deliveryFee, payAmount: Math.max(payAmount, 0) };
+    return { id: order.id.toString(), orderNo, pickupCode, totalAmount, discountAmount, deliveryFee, payAmount: Math.max(payAmount, 0) };
   }
 
   /** 获取用户订单列表 */

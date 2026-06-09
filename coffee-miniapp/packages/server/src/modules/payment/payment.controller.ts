@@ -1,4 +1,4 @@
-import { Controller, Post, Body, UseGuards } from '@nestjs/common';
+import { Controller, Get, Post, Body, Param, UseGuards } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiBearerAuth } from '@nestjs/swagger';
 import { PaymentService } from './payment.service';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
@@ -11,6 +11,14 @@ import { Public } from '../../common/decorators/public.decorator';
 @Controller()
 export class PaymentController {
   constructor(private readonly paymentService: PaymentService) {}
+
+  @UseGuards(JwtAuthGuard, BrandContextGuard)
+  @Get('v1/payments/:orderId/status')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: '查询订单支付状态' })
+  getPaymentStatus(@Param('orderId') orderId: string) {
+    return this.paymentService.getPaymentStatus(orderId);
+  }
 
   @UseGuards(JwtAuthGuard, BrandContextGuard)
   @Post('v1/payments/create')

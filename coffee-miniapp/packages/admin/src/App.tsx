@@ -9,6 +9,7 @@ import OrderList from './pages/order/list';
 import OrderDetail from './pages/order/detail';
 import CouponManage from './pages/marketing/coupon';
 import MemberManage from './pages/marketing/member';
+import MemberDetail from './pages/marketing/member-detail';
 import StoreList from './pages/store/list';
 import StoreEdit from './pages/store/edit';
 import BrandList from './pages/brand/list';
@@ -36,6 +37,7 @@ export default function App() {
         <Route path='order/:id' element={<OrderDetail />} />
         <Route path='marketing/coupon' element={<CouponManage />} />
         <Route path='marketing/member' element={<MemberManage />} />
+        <Route path='marketing/member/:id' element={<MemberDetail />} />
         <Route path='store' element={<StoreList />} />
         <Route path='store/create' element={<StoreEdit />} />
         <Route path='store/edit/:id' element={<StoreEdit />} />

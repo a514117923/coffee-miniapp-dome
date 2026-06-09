@@ -34,6 +34,13 @@ export const createCoupon = (data: any) => request.post('/admin/marketing/coupon
 export const deleteCoupon = (id: number) => request.delete(`/admin/marketing/coupons/${id}`);
 export const getRechargeStats = () => request.get('/admin/marketing/recharge/stats');
 
+// 会员
+export const getMembers = (params?: any) => request.get('/admin/marketing/members', { params });
+export const getMemberDetail = (id: string) => request.get(`/admin/marketing/members/${id}`);
+export const updateMember = (id: string, data: any) => request.put(`/admin/marketing/members/${id}`, data);
+export const updateMemberStatus = (id: string, status: number) => request.put(`/admin/marketing/members/${id}/status`, { status });
+export const getMemberOrders = (id: string) => request.get(`/admin/marketing/members/${id}/orders`);
+
 // 品牌
 export const getBrands = (params?: any) => request.get('/admin/brand', { params });
 export const getBrandDetail = (id: number) => request.get(`/admin/brand/${id}`);

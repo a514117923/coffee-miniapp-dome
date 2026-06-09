@@ -13,6 +13,9 @@ export default defineAppConfig({
     'pages/store-list/index',
     'pages/search/index',
     'pages/favorites/index',
+    'pages/recharge/index',
+    'pages/cart/index',
+    'pages/pay-result/index',
   ],
   window: {
     backgroundTextStyle: 'light',

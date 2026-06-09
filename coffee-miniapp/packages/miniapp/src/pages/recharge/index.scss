@@ -1,0 +1,151 @@
+.recharge-page {
+  min-height: 100vh;
+  background: #f5f5f5;
+  padding-bottom: 40px;
+
+  .balance-card {
+    background: linear-gradient(135deg, #0D47A1, #1565C0);
+    padding: 48px 32px;
+    text-align: center;
+
+    .balance-label {
+      color: rgba(255, 255, 255, 0.8);
+      font-size: 26px;
+      display: block;
+    }
+
+    .balance-value {
+      color: #fff;
+      font-size: 64px;
+      font-weight: 700;
+      display: block;
+      margin-top: 12px;
+    }
+  }
+
+  .section {
+    margin: 24px;
+    background: #fff;
+    border-radius: 16px;
+    padding: 24px;
+
+    .section-title {
+      font-size: 28px;
+      font-weight: 600;
+      color: #333;
+      display: block;
+      margin-bottom: 20px;
+    }
+  }
+
+  .amount-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+
+    .amount-item {
+      width: calc(50% - 8px);
+      padding: 24px;
+      text-align: center;
+      border: 2px solid #eee;
+      border-radius: 12px;
+      transition: all 0.2s;
+
+      .amount-value {
+        font-size: 40px;
+        font-weight: 700;
+        color: #333;
+      }
+
+      .amount-unit {
+        font-size: 24px;
+        color: #999;
+        margin-left: 4px;
+      }
+
+      &.active {
+        border-color: #0D47A1;
+        background: #E3F2FD;
+
+        .amount-value { color: #0D47A1; }
+      }
+    }
+  }
+
+  .custom-input {
+    display: flex;
+    align-items: center;
+    border: 2px solid #eee;
+    border-radius: 12px;
+    padding: 16px 20px;
+
+    .input-prefix {
+      font-size: 36px;
+      font-weight: 600;
+      color: #333;
+      margin-right: 12px;
+    }
+
+    input {
+      flex: 1;
+      font-size: 32px;
+      color: #333;
+    }
+  }
+
+  .gift-rules {
+    .rule-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 0;
+      border-bottom: 1px solid #f5f5f5;
+
+      &:last-child { border-bottom: none; }
+
+      .rule-label {
+        font-size: 26px;
+        color: #666;
+      }
+
+      .rule-check {
+        font-size: 28px;
+        color: #4CAF50;
+        font-weight: 700;
+      }
+    }
+  }
+
+  .gift-preview {
+    margin: 0 24px;
+    padding: 20px 24px;
+    background: #FFF8E1;
+    border-radius: 12px;
+
+    .preview-text {
+      font-size: 26px;
+      color: #F57F17;
+    }
+  }
+
+  .btn-wrap {
+    padding: 32px 24px 0;
+
+    .recharge-btn {
+      background: linear-gradient(135deg, #0D47A1, #1565C0);
+      border-radius: 48px;
+      padding: 28px;
+      text-align: center;
+
+      .btn-text {
+        color: #fff;
+        font-size: 32px;
+        font-weight: 600;
+      }
+
+      &.disabled {
+        opacity: 0.5;
+      }
+    }
+  }
+}

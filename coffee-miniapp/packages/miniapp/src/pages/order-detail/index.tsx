@@ -1,7 +1,7 @@
 import { View, Text } from '@tarojs/components';
 import Taro, { useDidShow } from '@tarojs/taro';
 import { useState } from 'react';
-import { getOrderDetail, cancelOrder } from '../../services/api';
+import { getOrderDetail, cancelOrder, balancePay, getWallet } from '../../services/api';
 import './index.scss';
 
 const STATUS_MAP: Record<number, { label: string; color: string; desc: string }> = {
@@ -40,6 +40,31 @@ export default function OrderDetail() {
       loadOrder();
     } catch (e: any) {
       Taro.showToast({ title: e.message || '取消失败', icon: 'none' });
+    }
+  };
+
+  const handlePay = async () => {
+    try {
+      const wallet: any = await getWallet();
+      const balance = wallet?.balance ?? 0;
+      if (balance < order.payAmount) {
+        Taro.showModal({
+          title: '余额不足',
+          content: '余额不足，请先充值',
+          confirmText: '去充值',
+          success: (res) => {
+            if (res.confirm) {
+              Taro.navigateTo({ url: '/pages/recharge/index' });
+            }
+          },
+        });
+        return;
+      }
+      await balancePay({ orderId: order.id || order.orderId });
+      Taro.showToast({ title: '支付成功', icon: 'success' });
+      loadOrder();
+    } catch (e: any) {
+      Taro.showToast({ title: e.message || '支付失败', icon: 'none' });
     }
   };
 
@@ -110,7 +135,7 @@ export default function OrderDetail() {
       {order.status === 1 && (
         <View className='action-bar'>
           <View className='btn-cancel' onClick={handleCancel}><Text>取消订单</Text></View>
-          <View className='btn-pay'><Text>去支付</Text></View>
+          <View className='btn-pay' onClick={handlePay}><Text>去支付</Text></View>
         </View>
       )}
       {order.status === 4 && (

@@ -93,7 +93,24 @@ export const useAppStore = create<AppState>((set, get) => ({
 
   // 当前门店
   currentStore: null,
-  setCurrentStore: (store) => set({ currentStore: store }),
+  setCurrentStore: (store) => {
+    const { currentStore, cartItems } = get();
+    // 切换到不同门店时清空购物车
+    if (currentStore && store && currentStore.id !== store.id && cartItems.length > 0) {
+      set({
+        currentStore: store,
+        cartStoreId: store.id ?? null,
+        cartStoreName: store.name ?? '',
+        cartItems: [],
+      });
+    } else {
+      set({
+        currentStore: store,
+        cartStoreId: store?.id ?? null,
+        cartStoreName: store?.name ?? '',
+      });
+    }
+  },
 
   // 配送方式
   deliveryType: 'PICKUP',

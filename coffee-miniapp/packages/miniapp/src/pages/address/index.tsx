@@ -2,12 +2,21 @@ import { View, Text } from '@tarojs/components';
 import Taro, { useDidShow } from '@tarojs/taro';
 import { useState } from 'react';
 import { getAddresses, deleteAddress } from '../../services/api';
+import { useAppStore } from '../../store';
 import './index.scss';
 
 export default function Address() {
   const [addresses, setAddresses] = useState<any[]>([]);
+  const { token } = useAppStore();
+  const isSelectMode = Taro.getCurrentInstance().router?.params?.select === '1';
 
-  useDidShow(() => { loadAddresses(); });
+  useDidShow(() => {
+    if (!token) {
+      Taro.navigateTo({ url: '/pages/login/index' });
+      return;
+    }
+    loadAddresses();
+  });
 
   const loadAddresses = async () => {
     try {
@@ -34,8 +43,10 @@ export default function Address() {
       {addresses.map((addr: any) => (
         <View className='address-card' key={addr.id}>
           <View className='address-info' onClick={() => {
-            Taro.setStorageSync('selectedAddress', addr);
-            Taro.navigateBack();
+            if (isSelectMode) {
+              Taro.setStorageSync('selectedAddress', addr);
+              Taro.navigateBack();
+            }
           }}>
             <View className='address-top'>
               <Text className='address-name'>{addr.name}</Text>
